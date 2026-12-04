@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useConfig } from '../context/ConfigContext'
 import { BENEFIT_FIELDS, RIGHTS_NAME_INDEX, hasRight, isRightsColumn, isTrackHistory } from '../lib/rights'
+import { resolveBenefitCardText } from '../lib/benefitCardText'
 import IconRenderer from './IconRenderer'
 
 const PersonPopup = ({ person, benefits, history, specialIndex = 8, onClose, onSelectBenefit }) => {
@@ -81,43 +82,9 @@ const PersonPopup = ({ person, benefits, history, specialIndex = 8, onClose, onS
 
             if (!active && !hasPastHistory) return null
 
-            /* 権利一覧に出す文字の決め方。
-             *
-             *   表示文がある     … {value} があれば残数を入れる。無ければ固定の文章
-             *   表示文が空文字   … 表示名と単位から自動で作る
-             *   表示文が無い     … 表示名があれば自動で作る。無ければ何も出さない
-             *
-             * 表示文は Control Plane から届いたものが優先で、届かなければ配布物の
-             * displayTemplate を使う（合流は PublicPageConfig で済んでいる）。
-             *
-             * 配布物の表示文には、値を出さない指定 isBoolean が別に付いている。
-             * Control Plane から届いた表示文では isBoolean を見ない。値を出すかどうかは
-             * {value} の有無で決まるため。届いていない特典は今までどおり isBoolean を見る。 */
-            const definition = config.benefitDisplays?.[tier.key]
-            const hasDefinition = typeof definition?.title === 'string'
-            const autoText = hasDefinition ? `${definition.title}: ${value}${definition.unit ?? ''}` : ''
-            const template = tier.displayTemplate
-            let displayText
-            if (tier.templateFromControlPlane) {
-              /* Control Plane で決めた表示文。空文字なら自動生成という意思表示。 */
-              displayText = typeof template === 'string' && template !== ''
-                ? (template.includes('{value}') ? template.replaceAll('{value}', value) : template)
-                : autoText
-            } else if (hasDefinition) {
-              /* 表示文が未設定でも、定義が届いていれば自動生成を使う。
-               * ここで配布物の表示文へ落とすと、すでに本番へ出ている
-               * 「強制リクエスト権: 3曲」が「強制リクエスト: 3曲」へ戻ってしまう。
-               * 配布物の表示文を使うのは、定義そのものが無い特典だけ。
-               *
-               * ただし配布物が「値を出さない」と指定している特典では、値を出さない。
-               * 出すと権利表の内部値がそのまま見える（20kが「招待: TRUE回」になる）。
-               * 表示文をControl Planeへ移すまでのあいだ、この指定を尊重する。 */
-              displayText = tier.isBoolean ? definition.title : autoText
-            } else {
-              displayText = tier.isBoolean
-                ? template
-                : String(template ?? '').replace('{value}', value)
-            }
+            /* 権利一覧に出す文字の決め方は src/lib/benefitCardText.js にある。
+             * null のときは文を出さず、カードと絵だけを出す。 */
+            const displayText = resolveBenefitCardText(tier, config.benefitDisplays?.[tier.key], value)
 
             return (
               <div
@@ -147,7 +114,7 @@ const PersonPopup = ({ person, benefits, history, specialIndex = 8, onClose, onS
                     <IconRenderer icon={tier.icon} size={32} className="text-highlight" />
                   </div>
                   {active
-                    ? <p className="text-content-text">{displayText}</p>
+                    ? (displayText !== null && <p className="text-content-text">{displayText}</p>)
                     : <p className="text-sub-text text-sm opacity-60">（使用済み）</p>
                   }
                 </div>

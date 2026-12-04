@@ -101,6 +101,10 @@ export function PublicPageConfig({ initialConfig, children }) {
       /* D1の表示文が届いた特典では、配布物の isBoolean を使わない。値を出すかどうかは
        * 表示文に {value} があるかで決まる。届いていない特典は今までどおり。 */
       if (typeof display.template === 'string') merged = { ...merged, templateFromControlPlane: true }
+      /* 文の出し方。cardText は 'hidden'（文を出さない）か 'literal'（そのまま出す）だけ受ける。
+       * checkOnly は印で持つ特典（既定の文を名前だけにする）。届かなければ段の値のまま。 */
+      if (display.cardText === 'hidden' || display.cardText === 'literal') merged = { ...merged, cardText: display.cardText }
+      if (typeof display.checkOnly === 'boolean') merged = { ...merged, checkOnly: display.checkOnly }
       return merged
     }
     const benefitTiers = (next.benefitTiers || []).map(overlay)
