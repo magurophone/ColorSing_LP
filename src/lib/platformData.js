@@ -62,7 +62,71 @@ export async function resolveLpRuntime(platformConfig = {}) {
     /* 権利一覧に出す特典の名前と単位。設定ではなく特典の定義が正本なので、
      * ページ設定とは別に受け取る。 */
     benefitDisplays: data.benefitDisplays ?? null,
+    /* 合言葉で開く特典（benefitDisplays の locked）の中身を聞きに行く先。合言葉と中身は runtime-config に入らず、
+     * 入れた合言葉をここへ送って、サーバーが正しいと確かめたときだけ中身が返る（openLockedContent）。 */
+    lockedContentSource: { baseUrl: String(baseUrl).replace(/\/+$/, ''), tenantSlug },
   }
+}
+
+/* 開けた中身を、ページを開いている間だけ覚える（ページの外へは書かない）。 */
+const openedLockedContent = new Map()
+const lockedContentMemoKey = (source, key) => `${String(source?.baseUrl || '')}|${String(source?.tenantSlug || '')}|${String(key || '')}`
+
+export function rememberedLockedContent(source, key) {
+  return openedLockedContent.get(lockedContentMemoKey(source, key)) ?? null
+}
+
+/**
+ * 合言葉で開く特典の中身を、合言葉をサーバーで確かめてから受け取る。
+ * 返す値: { ok: true, text, imageUrl } / { ok: false, reason: 'wrong' | 'busy' | 'closed' | 'unavailable' }
+ *   wrong … 合言葉が違う（403）
+ *   busy … 試す回数が多すぎる（429）
+ *   closed … 合言葉で開く特典が見つからない（404）
+ *   unavailable … 届かない・サーバーが確かめられない
+ */
+export async function openLockedContent(source, key, accessKey) {
+  const baseUrl = String(source?.baseUrl || '').trim().replace(/\/+$/, '')
+  const tenant = String(source?.tenantSlug || '').trim()
+  if (!baseUrl || !tenant || !key) return { ok: false, reason: 'unavailable' }
+  try {
+    const response = await fetch(`${baseUrl}/api/public/v1/locked-content`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ tenant, key, accessKey }),
+    })
+    if (response.status === 403) return { ok: false, reason: 'wrong' }
+    if (response.status === 429) return { ok: false, reason: 'busy' }
+    if (response.status === 404) return { ok: false, reason: 'closed' }
+    if (!response.ok) return { ok: false, reason: 'unavailable' }
+    const body = await response.json()
+    const opened = {
+      text: typeof body?.text === 'string' ? body.text : '',
+      imageUrl: typeof body?.imageUrl === 'string' ? body.imageUrl : '',
+    }
+    openedLockedContent.set(lockedContentMemoKey(source, key), opened)
+    return { ok: true, ...opened }
+  } catch {
+    return { ok: false, reason: 'unavailable' }
+  }
+}
+
+/**
+ * runtime-config の見せ方の locked を段に重ねる。locked が true の段は、配布物に残っている合言葉と中身を使わず、
+ * 入れた合言葉をサーバーで確かめる（lockedOnServer に聞きに行く先）。false は鍵を外す。届かないときは段のまま。
+ */
+export function applyLockedDisplay(tier, locked, source) {
+  if (locked === true) {
+    const { accessKey: _accessKey, lockedContent: _lockedContent, ...rest } = tier
+    return { ...rest, useKey: true, lockedOnServer: source ?? null }
+  }
+  if (locked === false) return { ...tier, useKey: false }
+  return tier
+}
+
+/** 段に「合言葉で開く中身」の入口を出すか。サーバーで確かめる段（lockedOnServer）と、配布物に合言葉を持つ段（旧の配布物）。 */
+export function tierHasLockedContent(tier) {
+  return Boolean(tier?.useKey && (tier?.lockedOnServer || tier?.accessKey))
 }
 
 export async function fetchDatabaseLpData(platformConfig = {}) {

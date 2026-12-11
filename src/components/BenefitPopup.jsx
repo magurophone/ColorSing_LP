@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext'
 import { BENEFIT_FIELDS } from '../lib/rights'
 import IconRenderer from './IconRenderer'
 import LockedContentModal from './LockedContentModal'
+import { tierHasLockedContent } from '../lib/platformData'
 
 const BenefitPopup = ({ benefit, onClose }) => {
   const config = useConfig()
@@ -13,7 +14,7 @@ const BenefitPopup = ({ benefit, onClose }) => {
 
   const title = String(benefit[BENEFIT_FIELDS.TITLE] || '').trim()
   const tier = config.benefitTiers?.find(t => t.key === title)
-  const hasLocked = tier?.useKey && tier?.accessKey
+  const hasLocked = tierHasLockedContent(tier)
 
   return (
     <>

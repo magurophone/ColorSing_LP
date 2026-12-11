@@ -257,12 +257,80 @@ test('合言葉で開く: 入が届いたら配布物が切でも合言葉の入
   await install(page, {
     benefitDisplays: {
       ...DEFINITION_ONLY,
-      memb: { ...DEFINITION_ONLY.memb, locked: true, accessKey: 'ひらけ' },
+      memb: { ...DEFINITION_ONLY.memb, locked: true },
     },
   })
   await page.goto('/index.html')
   await expect(page.getByRole('heading', { name: '特典案内' })).toBeVisible()
   await expect(page.getByText('限定コンテンツ', { exact: false }).filter({ visible: true }).first()).toBeVisible()
+})
+
+/* 合言葉はサーバーで確かめる（2026-12-11 単位2）。runtime-config には合言葉も中身も無い。入れた合言葉を
+ * locked-content へ送り、正しいと返ってきたときだけ中身を出す。配布物の段に残っている合言葉（あああ）では開かない。 */
+async function installLockedContent(page, { status = 200, body = { text: 'ひらいた中身', imageUrl: '' } } = {}) {
+  const requests = []
+  await page.route(`${PLATFORM_BASE}/api/public/v1/locked-content`, async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' } })
+    const sent = route.request().postDataJSON()
+    requests.push(sent)
+    const ok = sent.accessKey === 'ひらけ'
+    return route.fulfill({
+      status: ok ? status : 403,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify(ok ? body : { error: 'アクセスキーが違います。' }),
+    })
+  })
+  return requests
+}
+
+async function openLockedEntry(page) {
+  await page.goto('/index.html')
+  await expect(page.getByRole('heading', { name: '特典案内' })).toBeVisible()
+  await page.getByText('限定コンテンツ', { exact: false }).filter({ visible: true }).first().click()
+  return page.locator('.z-\\[70\\]')
+}
+
+test('合言葉で開く: 入れた合言葉はサーバーで確かめ、正しいときだけ中身が出る', async ({ page }) => {
+  await install(page, {
+    benefitDisplays: { ...DEFINITION_ONLY, memb: { ...DEFINITION_ONLY.memb, locked: true } },
+  })
+  const requests = await installLockedContent(page)
+  const modal = await openLockedEntry(page)
+  const field = modal.getByPlaceholder('アクセスキー')
+  /* 配布物の段に残っている合言葉では開かない（ページの中では比べない）。 */
+  await field.fill('あああ')
+  await modal.getByRole('button', { name: '確認' }).click()
+  await expect(modal.getByText('アクセスキーが違います')).toBeVisible()
+  await expect(modal.getByText('ひらいた中身')).toHaveCount(0)
+  await field.fill('ひらけ')
+  await modal.getByRole('button', { name: '確認' }).click()
+  await expect(modal.getByText('ひらいた中身')).toBeVisible()
+  expect(requests).toEqual([
+    { tenant: 'magurophone', key: 'memb', accessKey: 'あああ' },
+    { tenant: 'magurophone', key: 'memb', accessKey: 'ひらけ' },
+  ])
+})
+
+test('合言葉で開く: 試す回数が多すぎるときと、確かめられないときは、その旨を出して中身を出さない', async ({ page }) => {
+  await install(page, {
+    benefitDisplays: { ...DEFINITION_ONLY, memb: { ...DEFINITION_ONLY.memb, locked: true } },
+  })
+  let status = 429
+  await page.route(`${PLATFORM_BASE}/api/public/v1/locked-content`, route => route.fulfill({
+    status,
+    contentType: 'application/json',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ error: 'x' }),
+  }))
+  const modal = await openLockedEntry(page)
+  await modal.getByPlaceholder('アクセスキー').fill('ひらけ')
+  await modal.getByRole('button', { name: '確認' }).click()
+  await expect(modal.getByText('試す回数が多すぎます', { exact: false })).toBeVisible()
+  status = 503
+  await modal.getByRole('button', { name: '確認' }).click()
+  await expect(modal.getByText('確かめられませんでした', { exact: false })).toBeVisible()
+  await expect(modal.getByText('（コンテンツなし）')).toHaveCount(0)
 })
 
 /* 配布物が合言葉で閉じている状態。Control Planeで切ったときに、本当に開くかを見る。
@@ -275,7 +343,7 @@ test('合言葉で開く: 切が届いたら配布物が入でも入口を出さ
     )),
     benefitDisplays: {
       ...DEFINITION_ONLY,
-      memb: { ...DEFINITION_ONLY.memb, locked: false, accessKey: '' },
+      memb: { ...DEFINITION_ONLY.memb, locked: false },
     },
   })
   await page.goto('/index.html')

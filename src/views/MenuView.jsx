@@ -4,6 +4,7 @@ import { useConfig } from '../context/ConfigContext'
 import { BENEFIT_FIELDS } from '../lib/rights'
 import IconRenderer from '../components/IconRenderer'
 import LockedContentModal from '../components/LockedContentModal'
+import { tierHasLockedContent } from '../lib/platformData'
 
 const MenuView = ({ benefits, onSelectBenefit }) => {
   const config = useConfig()
@@ -18,7 +19,7 @@ const MenuView = ({ benefits, onSelectBenefit }) => {
         {benefits.filter(b => b[BENEFIT_FIELDS.TITLE]).map((benefit, index) => {
           const title = String(benefit[BENEFIT_FIELDS.TITLE] || '').trim()
           const tier = tiers.find(t => t.key === title)
-          const hasLocked = tier?.useKey && tier?.accessKey
+          const hasLocked = tierHasLockedContent(tier)
           return (
             <div
               key={index}

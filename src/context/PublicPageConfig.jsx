@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { ConfigProvider } from './ConfigContext'
 import { applyPageSettings } from '../lib/pageSettings'
-import { resolveLpRuntime } from '../lib/platformData'
+import { applyLockedDisplay, resolveLpRuntime } from '../lib/platformData'
 import { resolveTenantSlug } from '../productization/tenant'
 import { installPagePreviewBridge } from '../lib/pagePreviewBridge'
 
@@ -86,18 +86,9 @@ export function PublicPageConfig({ initialConfig, children }) {
         merged = { ...merged, icon: display.icon }
       }
       if (typeof display.membershipCard === 'boolean') merged = { ...merged, isMembership: display.membershipCard }
-      if (typeof display.locked === 'boolean') merged = { ...merged, useKey: display.locked }
-      if (typeof display.accessKey === 'string') merged = { ...merged, accessKey: display.accessKey }
-      if (typeof display.lockedText === 'string' || typeof display.lockedImageUrl === 'string') {
-        merged = {
-          ...merged,
-          lockedContent: {
-            ...(merged.lockedContent || {}),
-            ...(typeof display.lockedText === 'string' ? { text: display.lockedText } : {}),
-            ...(typeof display.lockedImageUrl === 'string' ? { imageUrl: display.lockedImageUrl } : {}),
-          },
-        }
-      }
+      /* 合言葉で開く段。合言葉と中身は届かない（runtime-config に入らない）。入れた合言葉はサーバーで確かめる
+       * （LockedContentModal → openLockedContent）。配布物の段に合言葉や中身が残っていても使わない。 */
+      merged = applyLockedDisplay(merged, display.locked, runtime?.lockedContentSource)
       /* D1の表示文が届いた特典では、配布物の isBoolean を使わない。値を出すかどうかは
        * 表示文に {value} があるかで決まる。届いていない特典は今までどおり。 */
       if (typeof display.template === 'string') merged = { ...merged, templateFromControlPlane: true }
