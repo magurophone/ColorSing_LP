@@ -20,6 +20,7 @@ const BenefitPopup = ({ benefit, onClose }) => {
     <>
       <div
         onClick={onClose}
+        data-ts-dialog="overlay"
         className="fixed inset-0 flex items-center justify-center p-4 z-[60]"
         style={{ backgroundColor: 'var(--popup-overlay-bg)' }}
       >
@@ -27,7 +28,7 @@ const BenefitPopup = ({ benefit, onClose }) => {
           onClick={(e) => e.stopPropagation()}
           className="glass-effect rounded-2xl p-8 border border-card-border/30 max-w-md w-full relative"
         >
-          <button
+          <button aria-label="閉じる"
             onClick={onClose}
             className="absolute top-4 right-4 text-2xl text-sub-text hover:text-white transition-colors"
           >
