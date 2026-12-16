@@ -126,7 +126,7 @@ const HomeView = ({ ranking, goals, events }) => {
         <div className="grid grid-cols-1 xs:grid-cols-3 gap-3 md:gap-6">
           {ranking.slice(0, 3).map((person, index) => (
             <div
-              key={`${person[RANKING_FIELDS.NAME] ?? 'rank'}-${index}`}
+              key={`${person[RANKING_FIELDS.NAME] ?? 'rank'}-${index}`} data-ts-color-zone="rank"
               {...(index === 0 ? { 'data-page-setting-target': 'home.rankingCard' } : {})}
               className={`glass-effect rounded-2xl p-4 md:p-8 border transition-all hover:scale-105 water-shimmer flex flex-col ${index === 0 ? 'box-glow-soft' : 'border-card-border/30'}`}
               style={index === 0 ? { borderColor: `var(--color-rank1-card, var(--base-accent))` } : undefined}
@@ -135,20 +135,20 @@ const HomeView = ({ ranking, goals, events }) => {
                 {person[RANKING_FIELDS.IMAGE] && (
                   <img
                     src={convertDriveUrl(person[RANKING_FIELDS.IMAGE], 128)}
-                    alt={`${index + 1}位`}
+                    alt={`${index + 1}位`} data-ts-color-zone="rank-avatar"
                     className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-full"
                   />
                 )}
               </div>
-              <div className="text-xs md:text-2xl font-body mb-1 md:mb-2 text-name-text break-words flex-1">{person[RANKING_FIELDS.NAME]}</div>
+              <div data-ts-color-zone="rank-name" className="text-xs md:text-2xl font-body mb-1 md:mb-2 text-name-text break-words flex-1">{person[RANKING_FIELDS.NAME]}</div>
               <div
-                className={`text-2xl md:text-4xl font-black ${index !== 0 ? 'text-highlight' : ''}`}
+                data-ts-color-zone="rank-points" className={`text-2xl md:text-4xl font-black ${index !== 0 ? 'text-highlight' : ''}`}
                 style={index === 0 ? { color: `var(--color-rank1-card, var(--base-accent))` } : undefined}
               >
                 <CountUp end={person[RANKING_FIELDS.POINTS]} unit={config.home.pointsUnit ?? 'k'} />
               </div>
               {/* ポイントの呼び方と単位は、押すとランキングの設定として出す。 */}
-              <div data-page-setting-target="home.pointsLabel" className="text-xs md:text-sm text-sub-text mt-1 md:mt-2">{config.home.pointsLabel}</div>
+              <div data-page-setting-target="home.pointsLabel" data-ts-color-zone="rank-label" className="text-xs md:text-sm text-sub-text mt-1 md:mt-2">{config.home.pointsLabel}</div>
             </div>
           ))}
         </div>
@@ -164,16 +164,16 @@ const HomeView = ({ ranking, goals, events }) => {
           {config.home.targetLabels.map((label, colIndex) => (
             <div
               key={colIndex}
-              data-page-setting-target="home.targetLabels"
+              data-page-setting-target="home.targetLabels" data-ts-color-zone="goal-card"
               className={`glass-effect rounded-2xl p-4 md:p-6 border border-card-hover/30 ${
                 goals.length === 0 || !goals[0] || !goals[0][colIndex] ? 'opacity-50' : ''
               }`}
             >
-              <h3 className="text-lg md:text-2xl font-body mb-2 md:mb-4 text-primary">{label}</h3>
+              <h3 data-ts-color-zone="goal-title" className="text-lg md:text-2xl font-body mb-2 md:mb-4 text-primary">{label}</h3>
               {goals.map((goal, index) => (
                 goal[colIndex] && (
-                  <div key={`goal-${colIndex}-${index}`} className="text-sm md:text-lg mb-2 md:mb-4 last:mb-0 text-content-text">
-                    <span className="text-highlight">▸</span> {goal[colIndex]}
+                  <div key={`goal-${colIndex}-${index}`} data-ts-color-zone="goal-copy" className="text-sm md:text-lg mb-2 md:mb-4 last:mb-0 text-content-text">
+                    <span data-ts-color-zone="goal-mark" className="text-highlight">▸</span> {goal[colIndex]}
                   </div>
                 )
               ))}
@@ -190,7 +190,7 @@ const HomeView = ({ ranking, goals, events }) => {
         {events?.upcoming?.title ? (() => {
           const ended = events.upcoming.date ? isEventEnded(events.upcoming.date) : false
           return (
-          <div className={`glass-effect rounded-2xl border overflow-hidden ${ended ? 'border-card-border/30' : 'border-amber/40'}`}>
+          <div data-ts-color-zone="event-upcoming" className={`glass-effect rounded-2xl border overflow-hidden ${ended ? 'border-card-border/30' : 'border-amber/40'}`}>
             {events.upcoming.imageUrls?.length > 0 && (
               <UpcomingGallery
                 urls={events.upcoming.imageUrls}
@@ -200,19 +200,19 @@ const HomeView = ({ ranking, goals, events }) => {
             )}
             <div className={`p-5 md:p-8 text-center${ended ? ' opacity-60' : ''}`}>
               {events.upcoming.date && (
-                <div className="text-amber text-sm font-body mb-2">
+                <div data-ts-color-zone="event-date" className="text-amber text-sm font-body mb-2">
                   {formatEventDate(events.upcoming.date)}
                 </div>
               )}
-              <h3 className="text-xl md:text-3xl font-body text-name-text mb-3">
+              <h3 data-ts-color-zone="event-title" className="text-xl md:text-3xl font-body text-name-text mb-3">
                 {events.upcoming.title}
               </h3>
               {events.upcoming.setlist && (
                 <div className="flex justify-center mb-3">
-                  <div className="text-sm text-content-text space-y-1 text-left">
+                  <div data-ts-color-zone="event-songs" className="text-sm text-content-text space-y-1 text-left">
                     {events.upcoming.setlist.split('\n').filter(l => l.trim()).map((line, i) => (
                       <div key={i} className="flex items-baseline gap-1.5">
-                        <span className="text-highlight shrink-0">▸</span>
+                        <span data-ts-color-zone="event-mark" className="text-highlight shrink-0">▸</span>
                         <span>{line.trim()}</span>
                       </div>
                     ))}
@@ -220,7 +220,7 @@ const HomeView = ({ ranking, goals, events }) => {
                 </div>
               )}
               {events.upcoming.notes && (
-                <p className="text-sm text-sub-text">{events.upcoming.notes}</p>
+                <p data-ts-color-zone="event-notes" className="text-sm text-sub-text">{events.upcoming.notes}</p>
               )}
             </div>
           </div>
