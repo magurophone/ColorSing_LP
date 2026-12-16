@@ -51,6 +51,7 @@ const PersonPopup = ({ person, benefits, history, specialIndex = 8, onClose, onS
   return (
     <div
       onClick={onClose}
+        data-ts-dialog="overlay"
       className="fixed inset-0 flex items-start justify-center p-4 z-50 overflow-y-auto"
       style={{ backgroundColor: 'var(--popup-overlay-bg)' }}
     >
@@ -58,7 +59,7 @@ const PersonPopup = ({ person, benefits, history, specialIndex = 8, onClose, onS
         onClick={(e) => e.stopPropagation()}
         className="glass-effect rounded-2xl p-8 border border-card-border/30 box-glow-soft max-w-2xl w-full relative my-8 max-h-[90vh] flex flex-col"
       >
-        <button
+        <button aria-label="閉じる"
           onClick={onClose}
           className="absolute top-4 right-4 text-2xl text-sub-text hover:text-white transition-colors z-10"
         >
