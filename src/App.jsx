@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useConfig } from './context/ConfigContext'
 import { usePreviewState } from './context/PublicPageConfig'
 import { usePortalData } from './hooks/useSheetData'
@@ -6,6 +6,9 @@ import Sidebar from './components/Sidebar'
 import BottomNav from './components/BottomNav'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import ListenerBenefitsHome, { ListenerTopBar } from './components/ListenerBenefitsHome.jsx'
+import { resolveListenerTheme } from './lib/listenerDesignTheme.js'
+import './listener-design.css'
 import PersonPopup from './components/PersonPopup'
 import BenefitPopup from './components/BenefitPopup'
 import ParticleEffect from './components/ParticleEffect'
@@ -19,6 +22,36 @@ function App() {
 
   // 最初の有効なビューをデフォルトに
   const [currentView, setCurrentView] = useState(enabledViews[0]?.id || 'home')
+  const [rightsSearch, setRightsSearch] = useState('')
+  // The selected design must come from the approved server deployment. No
+  // query parameter, browser storage, membership mutation, or status shortcut.
+  const useListenerDesign = config.platform?.configAuthority === 'control_plane'
+    && config.platform?.listenerDesign === 'benefits-v44'
+  const theme = useMemo(() => useListenerDesign ? resolveListenerTheme(config, config.brand?.listenerAppearance) : null, [config, useListenerDesign])
+  useLayoutEffect(() => {
+    if (!theme) return
+    const root = document.documentElement
+    document.body.dataset.edition = 'new'
+    root.setAttribute('data-ts-listener-design', '')
+    root.setAttribute('data-ts-custom-palette', '')
+    root.toggleAttribute('data-ts-background-gradient', theme.gradient)
+    const previous = {}
+    for (const [k,v] of Object.entries(theme.vars)) {
+      previous[k] = root.style.getPropertyValue(k)
+      root.style.setProperty(k,v)
+    }
+    return () => {
+      delete document.body.dataset.edition
+      for (const k of ['data-ts-listener-design','data-ts-custom-palette','data-ts-background-gradient']) root.removeAttribute(k)
+      for (const [k,v] of Object.entries(previous)) root.style.setProperty(k,v)
+    }
+  }, [theme])
+  const navigateListener = (view,query='') => {
+    if (!enabledViews.some(item => item.id === view)) return
+    setRightsSearch(view === 'rights' ? query : '')
+    setCurrentView(view)
+    window.scrollTo(0,0)
+  }
 
   const {
     ranking, goals, rights, specialIndex, benefits, history, events, icons,
@@ -139,7 +172,7 @@ function App() {
   const viewProps = {
     home: { ranking, goals, events },
     menu: { benefits, onSelectBenefit: setSelectedBenefit },
-    rights: { rights, history, benefits, onSelectPerson: setSelectedPerson, specialIndex },
+    rights: { rights, history, benefits, onSelectPerson: setSelectedPerson, specialIndex, initialSearch: useListenerDesign ? rightsSearch : '' },
     icons: {
       icons, selectedMonth, setSelectedMonth,
       loading: loadingIcons, iconError,
@@ -153,15 +186,16 @@ function App() {
     <div className="min-h-screen relative">
       <ParticleEffect />
 
-      <Sidebar currentView={effectiveView} onViewChange={setCurrentView} lastUpdate={lastUpdate} />
+      <Sidebar currentView={effectiveView} onViewChange={useListenerDesign ? navigateListener : setCurrentView} lastUpdate={lastUpdate} />
 
       <div className="md:ml-64">
-        {effectiveView === 'home' && (
+        {useListenerDesign ? <ListenerTopBar config={config} onRefresh={loadData} loading={loading} /> : effectiveView === 'home' && (
           <Header lastUpdate={lastUpdate} loading={loading} onRefresh={loadData} />
         )}
 
-        <div className="max-w-7xl mx-auto px-4 py-6 md:py-12 pb-24 md:pb-12 space-y-8 md:space-y-16">
-          {ActiveView && <ActiveView {...(viewProps[effectiveView] || {})} />}
+        <div className="max-w-7xl mx-auto px-4 py-6 md:py-12 pb-24 md:pb-12 space-y-8 md:space-y-16" data-v3-view={useListenerDesign ? effectiveView : undefined}>
+          {useListenerDesign && effectiveView === 'home' && <ListenerBenefitsHome config={config} brand={theme.brand} benefits={benefits} navigate={navigateListener} openDetail={setSelectedBenefit}/>}
+          {ActiveView && <ActiveView key={useListenerDesign && effectiveView === 'rights' ? 'rights:' + rightsSearch : effectiveView} {...(viewProps[effectiveView] || {})} />}
           <Footer />
         </div>
 
@@ -179,7 +213,7 @@ function App() {
         />
       </div>
 
-      <BottomNav currentView={effectiveView} onViewChange={setCurrentView} />
+      <BottomNav currentView={effectiveView} onViewChange={useListenerDesign ? navigateListener : setCurrentView} />
     </div>
   )
 }
