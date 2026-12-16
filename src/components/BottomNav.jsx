@@ -28,7 +28,7 @@ const BottomNav = ({ currentView, onViewChange }) => {
         {shownViews.map(({ view, sourceIndex }) => (
           <button
             key={view.id}
-            data-page-setting-target={`views:${sourceIndex}`}
+            data-page-setting-target={`views:${sourceIndex}`} data-v3-nav={view.id} aria-current={currentView === view.id ? 'page' : undefined}
             {...(view.enabled ? {} : { 'data-preview-ghost': 'true' })}
             onClick={() => onViewChange(view.id)}
             className={`flex flex-col items-center justify-center gap-1 transition-all ${
