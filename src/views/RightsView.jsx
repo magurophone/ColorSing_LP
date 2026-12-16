@@ -3,9 +3,9 @@ import { useConfig } from '../context/ConfigContext'
 import { BENEFIT_FIELDS, RIGHTS_NAME_INDEX, hasRight, isRightsColumn } from '../lib/rights'
 import IconRenderer from '../components/IconRenderer'
 
-const RightsView = ({ rights, history, benefits, onSelectPerson, specialIndex = 8 }) => {
+const RightsView = ({ rights, history, benefits, onSelectPerson, specialIndex = 8, initialSearch = '' }) => {
   const config = useConfig()
-  const [searchTerm, setSearchTerm] = useState('')
+  const [searchTerm, setSearchTerm] = useState(initialSearch)
 
   // TRACK_HISTORY が有効なティアキーのセット
   const trackHistoryTierKeys = useMemo(() => {
