@@ -126,7 +126,7 @@ function importMeasuredParts(dst,src){
  if(headerText)palette['palette.headerText']=headerText;
  dst.legacyPalette=palette;
  dst.paintOpacity={...strengths,...dst.paintOpacity};
- dst.brand={...dst.brand,showTitle:b.showTitle!==false,strictHeaderSize:true,heroTitlePosition:b.titlePosition==='bottom-right'?'bottom-right':'center',
+ dst.brand={...dst.brand,showHeader:b.showHeader!==false,showTitle:b.showTitle!==false,strictHeaderSize:true,heroTitlePosition:b.titlePosition==='bottom-right'?'bottom-right':'center',
   heroTitleTreatment:b.titleStyle==='glass'?'glass':color(o.titleGradientStart)&&color(o.titleGradientMid)&&color(o.titleGradientEnd)?'gradient':'plain',
   heroOverlay:alpha(b.headerOverlayOpacity,0),heroGlass:alpha(b.titleGlassBg,0),heroGlow:b.titleGlow===true};
 }
