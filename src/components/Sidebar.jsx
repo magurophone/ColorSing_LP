@@ -47,7 +47,7 @@ const Sidebar = ({ currentView, onViewChange, lastUpdate }) => {
         {enabledViews.map(({ view, sourceIndex }) => (
           <button
             key={view.id}
-            data-page-setting-target={`views:${sourceIndex}`}
+            data-page-setting-target={`views:${sourceIndex}`} data-v3-nav={view.id} aria-current={currentView === view.id ? 'page' : undefined}
             onClick={() => onViewChange(view.id)}
             className={`w-full text-left px-4 py-3 rounded-lg transition-all flex items-center gap-3 ${
               currentView === view.id
