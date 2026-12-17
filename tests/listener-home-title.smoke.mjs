@@ -51,16 +51,39 @@ try{
   assert.ok(Math.abs(small/base-(w===390?.49:.38))<.02)
   assert.equal(lower>top,w===390)
   assert.equal(await p.locator('.listener-poster-labels').innerText(),'DEEP SEA BAR\nSTAGE')
+  if(state.home?.notices){
+   assert.equal(await p.locator('[data-home-section="ranking"],[data-home-section="event"],[data-home-section="search"],[data-home-section="benefits"]').count(),0)
+   assert.equal(await p.locator('[data-home-section="targets"]').count(),1)
+   assert.equal(await p.locator('[data-home-section="icons"]').count(),1)
+   assert.equal(await p.locator('.v3-start-layout[data-single-column]').count(),1)
+   assert.deepEqual(await p.locator('.listener-notices summary span').allTextContents(),['固定のお知らせ','新しいお知らせ'])
+   assert.deepEqual(await p.locator('[data-home-section]').evaluateAll(xs=>xs.map(x=>x.dataset.homeSection)),['notices','icons','targets'])
+   await p.locator('.listener-notices summary').first().click()
+   await p.getByText('先頭に置く',{exact:true}).waitFor()
+   assert.equal(await p.locator('[data-v3-nav=menu]:visible').count(),1)
+   await p.locator('[data-v3-nav=menu]:visible').click()
+   await p.locator('[data-v3-view=menu]').waitFor()
+  }
   await p.goto(url+'/editor-test')
-  await p.waitForFunction(()=>answers.some(v=>v.type==='slt.page-preview.ready'))
+  await p.waitForFunction(()=>answers.some(v=>v.type==='slt.page-preview.ready'&&v.homeComposition))
   await p.evaluate(s=>window.sendDraft(s),state)
   const frame=p.frameLocator('iframe');await expectHeading(frame,'BAR')
   await frame.locator('[data-title-part="1"]').click()
   await p.waitForFunction(()=>answers.some(v=>v.type==='slt.page-preview.selection'&&v.target==='brand.homeTitle:1'))
   assert.equal(await p.evaluate(()=>answers.find(v=>v.target==='brand.homeTitle:1').title),state.brand.homeTitle)
   const draft=structuredClone(state);draft.brand.homeTitleParts.rows[1].color='#aabbcc'
+  if(draft.home?.notices){
+   draft.home.sections.benefits=true
+   draft.home.sections.ranking=true
+   draft.home.notices.enabled=false
+  }
   await p.evaluate(s=>window.sendDraft(s),draft);
   await frame.locator('[data-title-part="1"][style*="#aabbcc"]').waitFor()
+  if(state.home?.notices){
+   await frame.locator('[data-home-section="benefits"]').waitFor()
+   await frame.locator('[data-home-section="ranking"]').waitFor()
+   assert.equal(await frame.locator('.listener-notices').count(),0)
+  }
   current={...state,brand:{...state.brand,homeTitle:'',homeTitleParts:null,homeTitleStyle:'simple',homePosterLabels:{left:'',right:''}}}
   await p.goto(publicUrl)
   await p.locator('.v3-intro h1').getByText(state.brand.name,{exact:true}).waitFor()
@@ -68,6 +91,6 @@ try{
   assert.equal(await p.locator('.listener-poster-labels').count(),0)
   assert.deepEqual(errors,[])
   await p.close()
-  console.log(w,'saved settings, title colors and device sizes, private draft update, independently scoped click, reset')
+  console.log(w,'saved settings, title colors and device sizes, private draft update, independently scoped click, reset'+(state.home?.notices?', Home visibility and order, fixed notices and tab access':''))
  }
 } finally { await b.close() }
