@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BENEFIT_FIELDS as field } from '../lib/rights.js'
 import { convertDriveUrl } from '../lib/sheets.js'
 import IconRenderer from './IconRenderer.jsx'
+import ListenerHomeTitle, { ListenerPosterLabels } from './ListenerHomeTitle.jsx'
 
 export function ListenerTopBar({ config, onRefresh, loading }) {
   return (
@@ -32,10 +33,11 @@ function coverUrl(input) {
 }
 
 function ListenerCover({ config, brand }) {
+  const displayTitle = { ...config.brand, showTitle: brand.showTitle }
   const desktop = coverUrl(config.images?.headerDesktop)
   const mobile = coverUrl(config.images?.headerMobile)
   if (brand.showHeader === false || !(desktop || mobile)) return brand.showTitle ? (
-    <div className="v3-intro"><h1 data-page-setting-target="brand.name">{brand.name || '歌推し特典'}</h1></div>
+    <div className="v3-intro"><ListenerPosterLabels brand={displayTitle} /><ListenerHomeTitle brand={displayTitle} /></div>
   ) : null
   return (
     <div className="review-cover" data-position={brand.heroTitlePosition}
@@ -48,8 +50,8 @@ function ListenerCover({ config, brand }) {
         <img alt="" src={desktop || mobile} style={{objectFit: brand.headerImageFit === 'contain' ? 'contain' : 'cover'}}
           data-page-setting-target="images.headerDesktop" />
       </picture>
-      {brand.showTitle && <h1 className="review-cover-title" data-page-setting-target="brand.name"
-        data-gradient={brand.heroTitleTreatment === 'gradient' ? '' : undefined}>{brand.name}</h1>}
+      {brand.showTitle && <ListenerHomeTitle className="review-cover-title" brand={displayTitle}
+        gradient={brand.heroTitleTreatment === 'gradient'} />}
     </div>
   )
 }

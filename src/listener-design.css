@@ -321,3 +321,37 @@ html[data-ts-listener-design] .review-cover picture{display:block;grid-area:1/1}
 html[data-ts-listener-design] .review-cover picture img{display:block;width:100%;height:auto}
 @media(max-width:767px){html[data-ts-listener-design] .review-cover[data-desktop-only]{display:none}}
 @media(min-width:768px){html[data-ts-listener-design] .review-cover[data-mobile-only]{display:none}}
+
+/* Preserve unconfigured sites. Optional styles have the same sizing and role boundaries as v83. */
+#root h1[data-title-style=poster]:not(.review-cover-title) {
+ font:700 clamp(42px,7.4vw,112px)/1.03 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+ letter-spacing:-.11em
+}
+#root h1[data-title-style=sign]:not(.review-cover-title) {font-size:clamp(3.5rem,7.1vw,6.8rem);font-weight:950;letter-spacing:-.075em;line-height:.91}
+#root h1[data-title-style=poster].review-cover-title {font-family:"Yu Mincho","Noto Serif CJK JP",serif;font-size:clamp(24px,5.4vw,78px)}
+#root h1[data-title-style=poster]:not([data-title-parts]) {display:flex;flex-wrap:wrap;align-items:baseline;gap:.09em .29em}
+#root .listener-title-signature {font-size:.38em;font-weight:650;letter-spacing:-.06em;line-height:1.35}
+#root [data-title-style=sign] .listener-title-signature {display:block;font-size:.465em;margin-block-start:.245em}
+#root [data-title-style=poster] .listener-title-accent {color:var(--ts-link);font:italic 700 .87em/.93 Georgia,serif;letter-spacing:-.085em;margin-inline-start:.11em;padding-inline-end:.06em}
+#root h1[data-title-parts] {display:block;max-inline-size:100%;overflow-wrap:anywhere;word-break:normal;white-space:normal;text-wrap:wrap}
+#root .listener-title-line {display:block;line-height:0}
+#root .listener-title-line>span {font-size:calc(1em * var(--title-pc,var(--title-base,1)));line-height:1.08}
+#root [data-title-style=poster] .listener-title-line>span {display:inline-block;max-inline-size:100%;vertical-align:baseline;line-height:1.03}
+#root [data-title-style=poster] .listener-title-line+.listener-title-line {margin-block-start:.09em}
+#root [data-title-style=poster] .listener-title-line+.listener-title-line>span {line-height:1.35;font-weight:650;letter-spacing:-.06em}
+#root .listener-title-line [data-font=sans] {font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+#root .listener-title-line [data-font=serif] {font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
+#root .listener-title-line [data-font=latin] {font-family:Georgia,"Times New Roman","Yu Mincho",serif}
+#root .listener-title-line [data-font=italic] {font-family:Georgia,"Times New Roman",serif;font-style:italic;line-height:.93;letter-spacing:-.085em;margin-inline-start:.11em;padding-inline-end:.06em}
+#root .listener-title-line [data-custom-ink] {color:var(--title-ink);-webkit-text-fill-color:var(--title-ink)}
+.listener-poster-labels {display:flex;justify-content:space-between;gap:12px;font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.16em;margin-block-end:9px}
+@media (min-width:768px) {
+ #root .listener-title-line:is([data-phone-only],[data-pc-join]) {display:inline}
+ #root [data-title-style=poster] .listener-title-line[data-phone-only]>span:first-child {margin-inline-start:.29em}
+}
+@media (max-width:767px) {
+ #root h1[data-title-style=poster]:not(.review-cover-title) {font-size:clamp(37px,14vw,71px)}
+ #root h1[data-title-style=sign]:not(.review-cover-title) {font-size:clamp(2.65rem,14vw,5.3rem)}
+ #root .listener-title-line>span {font-size:calc(1em * var(--title-mobile,var(--title-base,1)))}
+ #root .listener-title-signature {flex-basis:100%;font-size:.49em}
+}

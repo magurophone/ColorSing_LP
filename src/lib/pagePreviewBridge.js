@@ -162,6 +162,8 @@ export function installPagePreviewBridge({ initialConfig, onState }) {
       ...commonEnvelope(identity, session.nonce, PAGE_PREVIEW_MESSAGE.selection),
       target: target.dataset.pageSettingTarget,
       ratio,
+      ...(target.dataset.pageSettingTarget.startsWith('brand.homeTitle')
+        ? { title: target.closest('h1')?.getAttribute('aria-label') || target.closest('h1')?.textContent?.trim() || '' } : {}),
     }, session.origin)
   }
 
