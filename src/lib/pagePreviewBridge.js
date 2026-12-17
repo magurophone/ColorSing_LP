@@ -128,6 +128,7 @@ export function installPagePreviewBridge({ initialConfig, onState }) {
       event.source.postMessage({
         ...commonEnvelope(identity, session.nonce, PAGE_PREVIEW_MESSAGE.ready),
         configAuthority: 'control_plane',
+        ...(initialConfig.platform?.listenerDesign==='benefits-v44'?{homeComposition:true}:{}),
       }, event.origin)
       return
     }

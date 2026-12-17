@@ -56,15 +56,38 @@ function ListenerCover({ config, brand }) {
   )
 }
 
+function ListenerNotices({ notices }) {
+  const items=(Array.isArray(notices?.items)?notices.items.slice(0,3):[])
+    .filter(row=>typeof row?.title==='string'&&row.title.trim())
+    .map(row=>({title:row.title.trim().slice(0,100),body:typeof row.body==='string'?row.body.trim().slice(0,600):'',
+      date:typeof row.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.date)?row.date:'',pin:row.pin===true}))
+    .sort((a,b)=>Number(b.pin)-Number(a.pin)||b.date.localeCompare(a.date))
+  if(notices?.enabled===false||!items.length)return null
+  return <section className="listener-notices" data-home-section="notices" aria-labelledby="listener-notices-heading">
+    <h2 id="listener-notices-heading">お知らせ</h2>
+    {items.map((row,i)=>{
+      const line=<>{row.date&&<time dateTime={row.date}>{row.date.replaceAll('-','.')}</time>}<span>{row.title}</span>{row.pin&&<small>固定</small>}</>
+      return row.body
+        ? <details key={i}><summary>{line}</summary><p>{row.body}</p></details>
+        : <div className="listener-notice-line" key={i}>{line}</div>
+    })}
+  </section>
+}
+
 export default function ListenerBenefitsHome({ config, brand, benefits, navigate, openDetail }) {
   const [query, setQuery] = useState('')
   const isEnabled = id => config.views.some(view => view.id === id && view.enabled)
+  const enabled=id=>config.home?.sections?.[id]!==false
+  const showPerks=isEnabled('menu')&&enabled('benefits')
+  const showSearch=isEnabled('rights')&&enabled('search')
+  const showIcons=isEnabled('icons')&&enabled('icons')
   const rows = benefits.filter(row => row[field.TITLE] && row[field.NAME]).slice(0, 3)
   return (
     <div className="v3-start">
       <ListenerCover config={config} brand={brand} />
-      <div className="v3-start-layout">
-        {isEnabled('menu') && <section className="v3-start-perks">
+      <ListenerNotices notices={config.home?.notices} />
+      {(showPerks||showSearch||showIcons)&&<div className="v3-start-layout" data-single-column={showPerks&&(showSearch||showIcons)?undefined:''}>
+        {showPerks && <section className="v3-start-perks" data-home-section="benefits">
           <div className="v3-section-label"><h2>歌推し特典</h2><span>到達条件・特典内容</span></div>
           <div className="v3-list">
             {rows.map((row,index) => {
@@ -83,11 +106,11 @@ export default function ListenerBenefitsHome({ config, brand, benefits, navigate
             })}
             {!rows.length && <p className="v3-search-hint">公開中の特典は、特典メニューから確認できます。</p>}
           </div>
-          <button type="button" className="v3-linked" onClick={() => navigate('menu')}>特典メニューをすべて見る <span aria-hidden="true">→</span></button>
+          <button type="button" className="v3-linked" onClick={() => navigate('menu')}>{config.ui.openBenefitsLabel||'特典メニューをすべて見る'} <span aria-hidden="true">→</span></button>
         </section>}
-        {(isEnabled('rights') || isEnabled('icons')) && <section className="v3-find">
-          {isEnabled('rights') && <>
-            <h2>自分の特典を探す</h2>
+        {(showSearch||showIcons) && <section className="v3-find">
+          {showSearch && <>
+            <h2 data-home-section="search">自分の特典を探す</h2>
             <form className="v3-search" onSubmit={event => { event.preventDefault(); navigate('rights', query.trim()) }}>
               <label className="v3-inline-label" htmlFor="listener-home-name">表示名で探す</label>
               <div className="v3-input-shell">
@@ -99,9 +122,9 @@ export default function ListenerBenefitsHome({ config, brand, benefits, navigate
               <p className="v3-search-hint">この枠が公開している特典の一覧を検索します。</p>
             </form>
           </>}
-          {isEnabled('icons') && <button className="v3-linked v3-icon-link" type="button" onClick={() => navigate('icons')}>枠内アイコンを探す <span aria-hidden="true">→</span></button>}
+          {showIcons && <button className="v3-linked v3-icon-link" data-home-section="icons" type="button" onClick={() => navigate('icons')}>{config.ui.openFrameIconsLabel||'枠内アイコンを探す'} <span aria-hidden="true">→</span></button>}
         </section>}
-      </div>
+      </div>}
     </div>
   )
 }

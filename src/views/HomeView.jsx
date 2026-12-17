@@ -116,12 +116,14 @@ const RANKING_FIELDS = { RANK: 0, NAME: 1, POINTS: 2, IMAGE: 3 }
 
 const HomeView = ({ ranking, goals, events }) => {
   const config = useConfig()
+  const useListenerDesign=config.platform?.configAuthority==='control_plane'&&config.platform?.listenerDesign==='benefits-v44'
+  const enabled=id=>!useListenerDesign||config.home?.sections?.[id]!==false
   const eventsEnabled = config.views?.find(v => v.id === 'events')?.enabled !== false
 
   return (
     <>
       {/* ランキング */}
-      <section className="text-center">
+      {enabled('ranking')&&<section className="text-center" data-home-section="ranking">
         <h2 data-page-setting-target="home.rankingTitle" className="text-2xl md:text-4xl font-body mb-4 md:mb-8 text-glow-soft text-primary">{config.home.rankingTitle}</h2>
         <div className="grid grid-cols-1 xs:grid-cols-3 gap-3 md:gap-6">
           {ranking.slice(0, 3).map((person, index) => (
@@ -152,10 +154,10 @@ const HomeView = ({ ranking, goals, events }) => {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* 目標 */}
-      <section className="text-center">
+      {enabled('targets')&&<section className="text-center" data-home-section="targets">
         <h2 data-page-setting-target="home.targetsTitle" className="text-2xl md:text-4xl font-body mb-4 md:mb-8 text-glow-soft text-primary">{config.home.targetsTitle}</h2>
         <div className="grid grid-cols-2 gap-3 md:gap-6 max-w-4xl mx-auto">
           {config.home.targetLabels.length === 0 && (
@@ -180,12 +182,12 @@ const HomeView = ({ ranking, goals, events }) => {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* 次回イベント告知: eventsビューが無効またはeventsがnullの場合は非表示 */}
-      {eventsEnabled && events !== null && <section className="max-w-4xl mx-auto">
+      {enabled('event') && eventsEnabled && events !== null && <section className="max-w-4xl mx-auto" data-home-section="event">
         <h2 className="text-2xl md:text-4xl font-body mb-4 md:mb-8 text-center text-glow-soft text-primary">
-          New Event
+          {useListenerDesign ? config.home.newEventTitle || 'New Event' : 'New Event'}
         </h2>
         {events?.upcoming?.title ? (() => {
           const ended = events.upcoming.date ? isEventEnded(events.upcoming.date) : false
