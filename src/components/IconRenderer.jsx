@@ -1,3 +1,4 @@
+import { tsumuenBenefitSvg } from '../lib/tsumuenBenefitGlyphs'
 import {
   // ナビゲーション・UI
   Home, Search, Settings, Menu, X, ChevronRight, ChevronDown,
@@ -283,6 +284,11 @@ const HI_ICONS = {
 
 const IconRenderer = ({ icon, size = 24, className = '' }) => {
   if (!icon) return null
+
+  const glyph = tsumuenBenefitSvg(icon)
+  if (glyph) return <span className={className} aria-hidden="true"
+    style={{ display: 'inline-flex', flexShrink: 0, width: size, height: size }}
+    dangerouslySetInnerHTML={{ __html: glyph }} />
 
   // Phosphor: "ph:icon-name" or "ph:icon-name:weight"
   if (icon.startsWith('ph:')) {
